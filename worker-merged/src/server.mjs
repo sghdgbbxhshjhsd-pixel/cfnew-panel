@@ -37,7 +37,7 @@ async function authorizePreferred(workerBase, uuid) {
 export function normalizeWorker(value) {
   const url = new URL(/^https?:\/\//i.test(value) ? value : 'https://' + value);
   if (!['https:', 'http:'].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error('请输入 Worker 域名');
-  if (!privateTesting && (url.protocol !== 'https:' || (url.port && url.port !== '443'))) throw new Error('Worker 须使用 HTTPS');
+  if (!privateTesting && url.protocol !== 'https:' && url.hostname !== '127.0.0.1' && url.hostname !== 'localhost') throw new Error('Worker 须使用 HTTPS');
   if (url.pathname !== '/' && url.pathname !== '') throw new Error('域名中不要带路径');
   return url.origin;
 }

@@ -7524,7 +7524,7 @@ async function authorizePreferred(workerBase, uuid) {
 function normalizeWorker(value) {
   const url = new URL(/^https?:\/\//i.test(value) ? value : "https://" + value);
   if (!["https:", "http:"].includes(url.protocol) || url.username || url.password || url.search || url.hash) throw new Error("\u8BF7\u8F93\u5165 Worker \u57DF\u540D");
-  if (!privateTesting2 && (url.protocol !== "https:" || url.port && url.port !== "443")) throw new Error("Worker \u987B\u4F7F\u7528 HTTPS");
+  if (!privateTesting2 && url.protocol !== "https:" && url.hostname !== "127.0.0.1" && url.hostname !== "localhost") throw new Error("Worker \u987B\u4F7F\u7528 HTTPS");
   if (url.pathname !== "/" && url.pathname !== "") throw new Error("\u57DF\u540D\u4E2D\u4E0D\u8981\u5E26\u8DEF\u5F84");
   return url.origin;
 }
@@ -7742,7 +7742,17 @@ var entry_default = {
           return new Response("\u8BA2\u9605\u66F4\u65B0\u5931\u8D25\uFF1A" + error.message, { status: 503 });
         }
       }
-      const response = await handlePanel(request);
+      let response;
+      try {
+        response = await handlePanel(request);
+        if (response.status === 404 && request.method === "GET" && /^\/[^/]+$/.test(url.pathname)) {
+          const retry = new URL(request.url);
+          retry.pathname += "/";
+          response = await handlePanel(new Request(retry, request));
+        }
+      } catch (error) {
+        return new Response("\u9762\u677F\u5904\u7406\u5931\u8D25\uFF1A" + (error && error.stack || error), { status: 500, headers: { "Content-Type": "text/plain; charset=utf-8" } });
+      }
       const headers = new Headers(response.headers);
       headers.set("Cache-Control", "no-store");
       headers.set("Referrer-Policy", "no-referrer");

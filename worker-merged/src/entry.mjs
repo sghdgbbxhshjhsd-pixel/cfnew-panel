@@ -51,7 +51,15 @@ export default {
           return new Response('订阅更新失败：' + error.message, { status: 503 });
         }
       }
-      const response = await handlePanel(request);
+      let response;
+      try {
+        response = await handlePanel(request);
+        if (response.status === 404 && request.method === 'GET' && /^\/[^/]+$/.test(url.pathname)) {
+          const retry = new URL(request.url); retry.pathname += '/';
+          response = await handlePanel(new Request(retry, request));
+        }
+      }
+      catch (error) { return new Response('面板处理失败：' + (error && error.stack || error), { status: 500, headers: { 'Content-Type': 'text/plain; charset=utf-8' } }); }
       const headers = new Headers(response.headers);
       headers.set('Cache-Control', 'no-store');
       headers.set('Referrer-Policy', 'no-referrer');
