@@ -186,6 +186,7 @@ export async function handlePanel(request) {
     // 节点生成用 Worker 主机，不能误用面板主机作为 SNI/Host。
     const workerUrl = new URL(workerBase + '/' + uuid + '/sub');
     workerUrl.searchParams.set('target', url.searchParams.get('target') || targetForAgent(request.headers.get('User-Agent')));
+    if (url.searchParams.get('region')) workerUrl.searchParams.set('region', url.searchParams.get('region'));
     if (subscription) return await engine.subscribe(new Request(workerUrl, { headers: request.headers }));
     const rendered = await engine.render(new Request(workerBase + '/' + uuid, { headers: request.headers }));
     const subParams = new URLSearchParams({ host: workerBase, uuid });
