@@ -978,7 +978,7 @@ async function 获取家宽节点() {
   return 结果;
 }
 
-async function 生成家宽链式值(链接列表) {
+async function 生成家宽链式值(链接列表, 地区 = '') {
   const 前置组名 = '\u26a1 CF前置';
   const 家宽自动 = '\ud83c\udfe0 家宽自动';
   const 家宽手选 = '\ud83c\udfe0 家宽节点';
@@ -990,7 +990,11 @@ async function 生成家宽链式值(链接列表) {
   const 前置节点 = 加密前置.length ? 加密前置 : 全部前置;
   const 前置名称 = 前置节点.map(项 => 项.name);
   const 域名系统 = 自定义域名系统 || 'https://223.5.5.5/dns-query';
-  const { 节点列表, 证书 } = await 获取家宽节点();
+  const { 节点列表: 全部家宽, 证书 } = await 获取家宽节点();
+  // region=US 只留该国节点；该国一个都没有就退回全量，订阅至少还能用
+  const 地区过滤 = String(地区 || '').trim().toUpperCase();
+  const 过滤后 = 地区过滤 ? 全部家宽.filter(节点 => 节点.国家 === 地区过滤) : [];
+  const 节点列表 = 过滤后.length ? 过滤后 : 全部家宽;
   const 国家计数 = {};
   const 家宽项 = 节点列表.map(节点 => {
     国家计数[节点.国家] = (国家计数[节点.国家] || 0) + 1;
@@ -1049,9 +1053,11 @@ async function 生成家宽链式值(链接列表) {
     节点段.push(行.join('\n'));
   });
   const 列出 = 名称列表 => 名称列表.map(名称 => '      - "' + 名称 + '"').join('\n');
-  // 自动组按速度排，决定回落顺序；手选组按国家排，翻起来好找
-  const 按速度 = 家宽项.map(项 => 项.名称);
-  const 按国家 = 家宽项.slice().sort((甲, 乙) => 甲.国家 === 乙.国家 ? 0 : (甲.国家 < 乙.国家 ? -1 : 1)).map(项 => 项.名称);
+  // 默认美国家宽优先：自动组 US 排最前决定回落顺序，手选组 US 也排最前
+  const 优先国家 = 地区过滤 && 过滤后.length ? 地区过滤 : 'US';
+  const 优先排 = (甲, 乙) => (甲.国家 === 优先国家 ? 0 : 1) - (乙.国家 === 优先国家 ? 0 : 1);
+  const 按速度 = 家宽项.slice().sort(优先排).map(项 => 项.名称);
+  const 按国家 = 家宽项.slice().sort((甲, 乙) => 优先排(甲, 乙) || (甲.国家 === 乙.国家 ? 0 : (甲.国家 < 乙.国家 ? -1 : 1))).map(项 => 项.名称);
   const 分组段 = [解码64('cHJveHktZ3JvdXBzOg==')];
   if (前置名称.length) {
     分组段.push('  - name: "' + 前置组名 + '"', '    type: url-test',
@@ -1199,7 +1205,7 @@ async function 处理订阅请求(请求507, 用户506, 网址505 = null) {
     case 'jk':
     case 解码64('amlha3Vhbg=='):
       try {
-        订阅内容 = await 生成家宽链式值(最终链接列表);
+        订阅内容 = await 生成家宽链式值(最终链接列表, 网址505.searchParams.get('region') || '');
       } catch (错误) {
         return new Response('家宽节点暂时拉不到：' + (错误 && 错误.message ? 错误.message : 错误) + '\n过几分钟再更新，客户端会先用着上一份。', {
           status: 503,

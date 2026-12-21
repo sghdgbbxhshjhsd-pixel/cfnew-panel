@@ -2794,7 +2794,7 @@ function createSubscriptionEngine(config, uuid, options = {}) {
     \u5BB6\u5BBD\u7F13\u5B58\u65F6\u95F4 = \u73B0\u5728;
     return \u7ED3\u679C;
   }
-  async function \u751F\u6210\u5BB6\u5BBD\u94FE\u5F0F\u503C(\u94FE\u63A5\u5217\u8868) {
+  async function \u751F\u6210\u5BB6\u5BBD\u94FE\u5F0F\u503C(\u94FE\u63A5\u5217\u8868, \u5730\u533A = "") {
     const \u524D\u7F6E\u7EC4\u540D = "\u26A1 CF\u524D\u7F6E";
     const \u5BB6\u5BBD\u81EA\u52A8 = "\u{1F3E0} \u5BB6\u5BBD\u81EA\u52A8";
     const \u5BB6\u5BBD\u624B\u9009 = "\u{1F3E0} \u5BB6\u5BBD\u8282\u70B9";
@@ -2804,7 +2804,10 @@ function createSubscriptionEngine(config, uuid, options = {}) {
     const \u524D\u7F6E\u8282\u70B9 = \u52A0\u5BC6\u524D\u7F6E.length ? \u52A0\u5BC6\u524D\u7F6E : \u5168\u90E8\u524D\u7F6E;
     const \u524D\u7F6E\u540D\u79F0 = \u524D\u7F6E\u8282\u70B9.map((\u9879) => \u9879.name);
     const \u57DF\u540D\u7CFB\u7EDF = \u81EA\u5B9A\u4E49\u57DF\u540D\u7CFB\u7EDF || "https://223.5.5.5/dns-query";
-    const { \u8282\u70B9\u5217\u8868, \u8BC1\u4E66 } = await \u83B7\u53D6\u5BB6\u5BBD\u8282\u70B9();
+    const { \u8282\u70B9\u5217\u8868: \u5168\u90E8\u5BB6\u5BBD, \u8BC1\u4E66 } = await \u83B7\u53D6\u5BB6\u5BBD\u8282\u70B9();
+    const \u5730\u533A\u8FC7\u6EE4 = String(\u5730\u533A || "").trim().toUpperCase();
+    const \u8FC7\u6EE4\u540E = \u5730\u533A\u8FC7\u6EE4 ? \u5168\u90E8\u5BB6\u5BBD.filter((\u8282\u70B9) => \u8282\u70B9.\u56FD\u5BB6 === \u5730\u533A\u8FC7\u6EE4) : [];
+    const \u8282\u70B9\u5217\u8868 = \u8FC7\u6EE4\u540E.length ? \u8FC7\u6EE4\u540E : \u5168\u90E8\u5BB6\u5BBD;
     const \u56FD\u5BB6\u8BA1\u6570 = {};
     const \u5BB6\u5BBD\u9879 = \u8282\u70B9\u5217\u8868.map((\u8282\u70B9) => {
       \u56FD\u5BB6\u8BA1\u6570[\u8282\u70B9.\u56FD\u5BB6] = (\u56FD\u5BB6\u8BA1\u6570[\u8282\u70B9.\u56FD\u5BB6] || 0) + 1;
@@ -2861,8 +2864,10 @@ function createSubscriptionEngine(config, uuid, options = {}) {
       \u8282\u70B9\u6BB5.push(\u884C.join("\n"));
     });
     const \u5217\u51FA = (\u540D\u79F0\u5217\u8868) => \u540D\u79F0\u5217\u8868.map((\u540D\u79F0) => '      - "' + \u540D\u79F0 + '"').join("\n");
-    const \u6309\u901F\u5EA6 = \u5BB6\u5BBD\u9879.map((\u9879) => \u9879.\u540D\u79F0);
-    const \u6309\u56FD\u5BB6 = \u5BB6\u5BBD\u9879.slice().sort((\u7532, \u4E59) => \u7532.\u56FD\u5BB6 === \u4E59.\u56FD\u5BB6 ? 0 : \u7532.\u56FD\u5BB6 < \u4E59.\u56FD\u5BB6 ? -1 : 1).map((\u9879) => \u9879.\u540D\u79F0);
+    const \u4F18\u5148\u56FD\u5BB6 = \u5730\u533A\u8FC7\u6EE4 && \u8FC7\u6EE4\u540E.length ? \u5730\u533A\u8FC7\u6EE4 : "US";
+    const \u4F18\u5148\u6392 = (\u7532, \u4E59) => (\u7532.\u56FD\u5BB6 === \u4F18\u5148\u56FD\u5BB6 ? 0 : 1) - (\u4E59.\u56FD\u5BB6 === \u4F18\u5148\u56FD\u5BB6 ? 0 : 1);
+    const \u6309\u901F\u5EA6 = \u5BB6\u5BBD\u9879.slice().sort(\u4F18\u5148\u6392).map((\u9879) => \u9879.\u540D\u79F0);
+    const \u6309\u56FD\u5BB6 = \u5BB6\u5BBD\u9879.slice().sort((\u7532, \u4E59) => \u4F18\u5148\u6392(\u7532, \u4E59) || (\u7532.\u56FD\u5BB6 === \u4E59.\u56FD\u5BB6 ? 0 : \u7532.\u56FD\u5BB6 < \u4E59.\u56FD\u5BB6 ? -1 : 1)).map((\u9879) => \u9879.\u540D\u79F0);
     const \u5206\u7EC4\u6BB5 = [\u89E3\u780164("cHJveHktZ3JvdXBzOg==")];
     if (\u524D\u7F6E\u540D\u79F0.length) {
       \u5206\u7EC4\u6BB5.push(
@@ -3017,7 +3022,7 @@ function createSubscriptionEngine(config, uuid, options = {}) {
       case "jk":
       case \u89E3\u780164("amlha3Vhbg=="):
         try {
-          \u8BA2\u9605\u5185\u5BB9 = await \u751F\u6210\u5BB6\u5BBD\u94FE\u5F0F\u503C(\u6700\u7EC8\u94FE\u63A5\u5217\u8868);
+          \u8BA2\u9605\u5185\u5BB9 = await \u751F\u6210\u5BB6\u5BBD\u94FE\u5F0F\u503C(\u6700\u7EC8\u94FE\u63A5\u5217\u8868, \u7F51\u5740505.searchParams.get("region") || "");
         } catch (\u9519\u8BEF) {
           return new Response("\u5BB6\u5BBD\u8282\u70B9\u6682\u65F6\u62C9\u4E0D\u5230\uFF1A" + (\u9519\u8BEF && \u9519\u8BEF.message ? \u9519\u8BEF.message : \u9519\u8BEF) + "\n\u8FC7\u51E0\u5206\u949F\u518D\u66F4\u65B0\uFF0C\u5BA2\u6237\u7AEF\u4F1A\u5148\u7528\u7740\u4E0A\u4E00\u4EFD\u3002", {
             status: 503,
