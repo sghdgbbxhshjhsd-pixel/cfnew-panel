@@ -1,0 +1,11 @@
+{
+  "name": "cfnew-worker-merged",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/entry.mjs --bundle --format=esm --platform=neutral --target=es2022 --external:cloudflare:sockets --external:node:net --loader:.css=text --loader:.html=text --loader:.txt=text --loader:.md=text --loader:.LICENSE=text --loader:.woff2=binary --outfile=dist/_worker.js"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  }
+}

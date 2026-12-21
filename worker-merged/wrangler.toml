@@ -1,0 +1,8 @@
+name = "cfworker"
+main = "_worker.js"
+compatibility_date = "2026-01-20"
+compatibility_flags = ["nodejs_compat"]
+# 变量 u（UUID）在 Cloudflare 控制台设置，不要写进仓库。
+# [[kv_namespaces]]
+# binding = "C"
+# id = "<你的 KV namespace id>"
